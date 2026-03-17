@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Repo Landing</title>
+  <meta name="description" content="A minimal, dark-themed landing page for the Localrepo project." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <section class="panel">
+      <div class="panel-inner">
+        <div class="pill-row">
+          <div class="pill">
+            <span class="pill-dot" aria-hidden="true"></span>
+            LOCALREPO
+          </div>
+          <span class="pill" aria-hidden="true">Fresh workspace</span>
+        </div>
+
+        <h1 class="title">Local HTML sandbox for Git experiments.</h1>
+        <p class="subtitle">
+          This page intentionally looks and feels different from the main demo
+          so you can safely try out commits, branches, and merges without
+          touching production-like files.
+        </p>
+
+        <div class="stack-row" aria-label="Technologies">
+          <span class="chip">
+            <span class="chip-badge" aria-hidden="true"></span>
+            Vanilla HTML
+          </span>
+          <span class="chip">
+            <span class="chip-badge" aria-hidden="true"></span>
+            Embedded CSS
+          </span>
+          <span class="chip">
+            <span class="chip-badge" aria-hidden="true"></span>
+            Tiny JS
+          </span>
+          <span class="chip">
+            <span class="chip-badge" aria-hidden="true"></span>
+            Git practice
+          </span>
+        </div>
+
+        <div class="controls-row">
+          <button id="experimentButton" class="primary-btn" type="button">
+            Start a quick experiment
+            <span class="primary-btn-icon" aria-hidden="true">↻</span>
+          </button>
+          <button id="resetButton" class="secondary-link" type="button">
+            Reset session
+            <span aria-hidden="true">⟲</span>
+          </button>
+        </div>
+
+        <p class="hint">
+          Try editing this file, then run <code>git status</code> in your
+          terminal to see what changed.
+        </p>
+
+        <div class="activity" aria-live="polite">
+          <span class="activity-label">Last experiment:</span>
+          <span id="activityValue" class="activity-value">none yet</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel panel--right" aria-label="Simulated terminal output">
+      <div class="panel-inner">
+        <div class="terminal" aria-hidden="true">
+          <div class="terminal-header">
+            <div class="traffic-lights">
+              <span class="light"></span>
+              <span class="light"></span>
+              <span class="light"></span>
+            </div>
+            <span class="terminal-title">localrepo • pseudo-terminal</span>
+          </div>
+          <div class="terminal-body" id="terminalBody">
+            <div class="line muted">$ creating an isolated playground…</div>
+            <div class="line muted">✔ ready to try Git commands</div>
+            <div class="line dim">tip: keep this separate from your main demo</div>
+            <div class="line">&nbsp;</div>
+            <div class="line">
+              <span class="prompt">PS</span>
+              <span class="path">C:\Git-Demo\Localrepo&gt;</span>
+              <span class="command">git status</span>
+            </div>
+            <div class="line">&nbsp;</div>
+            <div class="line dim">no experiments logged yet</div>
+          </div>
+        </div>
+
+        <div class="status-row">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            Working tree: <span id="statusState">clean</span>
+          </div>
+          <div class="status-pill status-pill--warning" id="statusWarning" hidden>
+            <span class="status-dot" aria-hidden="true"></span>
+            Uncommitted local changes
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const experimentButton = document.getElementById("experimentButton");
+    const resetButton = document.getElementById("resetButton");
+    const activityValue = document.getElementById("activityValue");
+    const terminalBody = document.getElementById("terminalBody");
+    const statusState = document.getElementById("statusState");
+    const statusWarning = document.getElementById("statusWarning");
+
+    const experiments = [
+      "Tweaked heading copy",
+      "Changed accent color",
+      "Edited the hint text",
+      "Rearranged cards in layout",
+      "Updated activity message",
+      "Renamed a CSS class",
+      "Added a new chip label",
+      "Experimented with button styles"
+    ];
+
+    function formatTime(date) {
+      return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function appendTerminalLine(text, options) {
+      const line = document.createElement("div");
+      line.className = "line fade-in" + (options && options.muted ? " muted" : "") + (options && options.dim ? " dim" : "");
+      line.textContent = text;
+      terminalBody.appendChild(line);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+    }
+
+    function setDirtyState() {
+      statusState.textContent = "dirty";
+      statusWarning.hidden = false;
+    }
+
+    function setCleanState() {
+      statusState.textContent = "clean";
+      statusWarning.hidden = true;
+    }
+
+    experimentButton.addEventListener("click", () => {
+      const choice = experiments[Math.floor(Math.random() * experiments.length)];
+      const now = new Date();
+      const timestamp = formatTime(now);
+
+      activityValue.textContent = choice + " @ " + timestamp;
+
+      appendTerminalLine("", {});
+      appendTerminalLine("PS C:\\Git-Demo\\Localrepo> git add .", { muted: true });
+      appendTerminalLine("PS C:\\Git-Demo\\Localrepo> // simulated change logged at " + timestamp, { dim: true });
+
+      setDirtyState();
+    });
+
+    resetButton.addEventListener("click", () => {
+      const now = new Date();
+      activityValue.textContent = "session reset @ " + formatTime(now);
+      appendTerminalLine("", {});
+      appendTerminalLine("PS C:\\Git-Demo\\Localrepo> git reset --hard", { muted: true });
+      appendTerminalLine("working tree restored to last commit", { dim: true });
+      setCleanState();
+    });
+  </script>
+</body>
+</html>
